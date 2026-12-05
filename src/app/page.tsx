@@ -1,53 +1,87 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
   Clock3,
+  FileText,
   Mail,
   MessageCircle,
+  Send,
   Sparkles,
   Target,
-  TrendingUp,
   UsersRound,
 } from "lucide-react";
 import { startups } from "@/lib/startups";
+import { matchStartup } from "@/lib/matching";
+import {
+  getOutreachSnapshot,
+  getProfileSnapshot,
+  getServerOutreachSnapshot,
+  getServerProfileSnapshot,
+  parseOutreach,
+  parseProfile,
+  subscribeOutreach,
+  subscribeProfile,
+} from "@/lib/storage";
 
 export default function DashboardPage() {
+  const profileSnapshot = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
+  const outreachSnapshot = useSyncExternalStore(subscribeOutreach, getOutreachSnapshot, getServerOutreachSnapshot);
+  const profile = useMemo(() => parseProfile(profileSnapshot), [profileSnapshot]);
+  const outreach = useMemo(() => parseOutreach(outreachSnapshot), [outreachSnapshot]);
+  const recommendations = useMemo(() => startups
+    .map((startup) => ({ startup, match: matchStartup(profile, startup) }))
+    .sort((a, b) => b.match.score - a.match.score || a.startup.id.localeCompare(b.startup.id)),
+  [profile]);
+  const recentOutreach = useMemo(() => [...outreach]
+    .sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt))
+    .slice(0, 4), [outreach]);
+  const discoveredCount = new Set(outreach.map((item) => item.startupId)).size;
+  const generatedCount = outreach.filter((item) => item.draft.trim()).length;
+  const draftCount = outreach.filter((item) => item.status === "Draft" && item.draft.trim()).length;
+  const testSentCount = outreach.filter((item) => item.status === "Test Sent").length;
+  const replyCount = outreach.filter((item) => item.status === "Replied").length;
+  const firstName = profile.name.trim().split(/\s+/)[0] || "there";
+
   return (
     <>
       <div className="page-heading">
         <div>
           <p className="eyebrow">YOUR OUTREACH OVERVIEW</p>
-          <h1>Welcome back, Aarav <span aria-hidden="true">✦</span></h1>
-          <p className="page-subtitle">Here&apos;s what&apos;s happening with your outreach this week.</p>
+          <h1>Welcome back, {firstName} <span aria-hidden="true">✦</span></h1>
+          <p className="page-subtitle">Your outreach pipeline and saved startup matches.</p>
         </div>
         <Link href="/discover" className="primary-button"><Sparkles size={15} /> Discover startups</Link>
       </div>
-      <section className="stat-grid" aria-label="Outreach overview">
-        <StatCard label="Startups discovered" value="128" change="+12.8%" note="vs. last month" icon={<UsersRound size={15} />} tone="violet" />
-        <StatCard label="Emails sent" value="24" change="+8.2%" note="this month" icon={<Mail size={15} />} tone="blue" />
-        <StatCard label="Replies received" value="8" change="+2.4%" note="33% reply rate" icon={<MessageCircle size={15} />} tone="green" />
-        <StatCard label="Active conversations" value="5" change="2 new" note="since last week" icon={<TrendingUp size={15} />} tone="orange" />
+      <section className="stat-grid stat-grid-five" aria-label="Outreach overview">
+        <StatCard label="Total startups discovered" value={discoveredCount} note="Added to your tracker" icon={<UsersRound size={17} />} tone="violet" />
+        <StatCard label="Emails generated" value={generatedCount} note="Saved email drafts" icon={<Mail size={17} />} tone="blue" />
+        <StatCard label="Drafts" value={draftCount} note="Ready for review" icon={<FileText size={17} />} tone="orange" />
+        <StatCard label="Test emails" value={testSentCount} note="Marked test sent" icon={<Send size={17} />} tone="violet" />
+        <StatCard label="Replies" value={replyCount} note="Marked replied" icon={<MessageCircle size={17} />} tone="green" />
       </section>
       <div className="dashboard-grid">
         <section className="panel">
           <div className="panel-header">
-            <div className="panel-heading"><div className="stat-icon violet"><Target size={15} /></div><div><h2>Recommended for you</h2><p>Startups matching your interests</p></div></div>
+            <div className="panel-heading"><div className="stat-icon violet"><Target size={15} /></div><div><h2>Recommended for you</h2><p>Ranked from your saved profile and match reasons</p></div></div>
             <Link href="/discover" className="text-link">View all <ArrowRight size={13} /></Link>
           </div>
           <div className="startup-list">
-            {startups.slice(0, 4).map((startup) => (
+            {(recommendations[0]?.match.score ?? 0) > 0 ? recommendations.slice(0, 4).map(({ startup, match }) => (
               <Link className="startup-row" href={`/startups/${startup.id}`} key={startup.id}>
                 <div className="startup-info">
                   <span className="startup-logo" style={{ backgroundColor: `${startup.color}12`, color: startup.color }}>{startup.logo}</span>
                   <span><strong>{startup.name}</strong><small>{startup.industry} · {startup.location.split(",")[0]}</small></span>
                 </div>
-                <span className="score-pill"><Sparkles size={10} /> {startup.score}%</span>
+                <span className="score-pill"><Sparkles size={10} /> {match.score}%</span>
                 <span className="row-col"><strong>{startup.funding}</strong>raised</span>
                 <span className="row-more"><ArrowUpRight size={15} /></span>
               </Link>
-            ))}
+            )) : <div className="dashboard-match-empty"><p>Add skills, interests, projects, experience, or preferred locations to see ranked startup matches.</p><Link href="/profile" className="text-link">Complete your profile <ArrowRight size={13} /></Link></div>}
           </div>
         </section>
         <section className="panel">
@@ -57,9 +91,16 @@ export default function DashboardPage() {
           </div>
           <div className="panel-body">
             <div className="activity-list">
-              <Activity icon={<MessageCircle size={14} />} tone="green" title="Reply from Riya at Sarvam AI" detail="“Thanks for reaching out, let's connect…”" time="2 hours ago" />
-              <Activity icon={<Mail size={14} />} tone="" title="Email sent to Pocket FM" detail="Partnership opportunity · Follow-up in 3 days" time="Yesterday" />
-              <Activity icon={<UsersRound size={14} />} tone="orange" title="Added Zepto to your list" detail="Matched your Consumer & Commerce interests" time="Jun 11, 2024" />
+              {recentOutreach.length > 0 ? recentOutreach.map((item) => (
+                <Activity
+                  key={item.id}
+                  icon={item.status === "Replied" ? <MessageCircle size={16} /> : item.status === "Test Sent" ? <Send size={16} /> : <Mail size={16} />}
+                  tone={item.status === "Replied" ? "green" : item.status === "Draft" ? "orange" : ""}
+                  title={`${item.startupName} · ${item.status}`}
+                  detail={item.subject || "No email subject added"}
+                  time={formatDate(item.updatedAt)}
+                />
+              )) : <div className="dashboard-match-empty"><p>Your tracked startups and status changes will appear here.</p><Link href="/discover" className="text-link">Discover startups <ArrowRight size={14} /></Link></div>}
             </div>
           </div>
         </section>
@@ -67,22 +108,34 @@ export default function DashboardPage() {
       <div className="signal-strip">
         <div className="signal-left">
           <span className="signal-icon"><BarChart3 size={16} /></span>
-          <div><strong>Your outreach is gaining momentum</strong><p>You&apos;re getting 33% more replies than the average founder this month.</p></div>
+          <div><strong>Keep your pipeline up to date</strong><p>Set follow-up dates and update each startup&apos;s status in your tracker.</p></div>
         </div>
-        <Link href="/tracker" className="text-link">View insights <ArrowRight size={13} /></Link>
+        <Link href="/tracker" className="text-link">Open tracker <ArrowRight size={14} /></Link>
       </div>
     </>
   );
 }
 
-function StatCard({ label, value, change, note, icon, tone }: { label: string; value: string; change: string; note: string; icon: React.ReactNode; tone: string }) {
+function StatCard({ label, value, note, icon, tone }: { label: string; value: number; note: string; icon: React.ReactNode; tone: string }) {
   return (
     <article className="stat-card">
       <div className="stat-label"><span>{label}</span><span className={`stat-icon ${tone}`}>{icon}</span></div>
-      <div className="stat-value"><strong>{value}</strong><span className="stat-change">{change}</span></div>
+      <div className="stat-value"><strong>{value}</strong></div>
       <div className="stat-foot">{note}</div>
     </article>
   );
+}
+
+function timestamp(value: string) {
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function formatDate(value: string) {
+  const parsed = timestamp(value);
+  return parsed === 0
+    ? "Date unavailable"
+    : new Date(parsed).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function Activity({ icon, tone, title, detail, time }: { icon: React.ReactNode; tone: string; title: string; detail: string; time: string }) {

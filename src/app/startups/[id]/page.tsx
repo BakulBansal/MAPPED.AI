@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, ExternalLink, MapPin, ShieldAlert, Sparkles } from "lucide-react";
 import TrackStartupButton from "@/components/TrackStartupButton";
+import StartupMatchPanel from "@/components/StartupMatchPanel";
 import { startups } from "@/lib/startups";
 
 export function generateStaticParams() {
@@ -25,8 +26,9 @@ export default async function StartupProfilePage({ params }: { params: Promise<{
           <div className="detail-actions"><TrackStartupButton startup={startup} /><Link className="primary-button" href={`/generator?startup=${startup.id}`}><Sparkles size={14} /> Write an email</Link></div>
         </div>
         <p className="detail-description">{startup.description}</p>
-        <div className="detail-tags">{startup.relevantSkills.map((skill) => <span className="tag" key={skill}>{skill}</span>)}<span className="match-label"><Sparkles size={10} /> {startup.score}% fit for you</span></div>
+        <div className="detail-tags">{startup.relevantSkills.map((skill) => <span className="tag" key={skill}>{skill}</span>)}</div>
       </section>
+      <StartupMatchPanel startup={startup} />
       <div className="detail-stats">
         <div className="detail-stat"><span>Total funding</span><strong>{startup.funding}</strong></div>
         <div className="detail-stat"><span>Company stage</span><strong>{startup.stage}</strong></div>

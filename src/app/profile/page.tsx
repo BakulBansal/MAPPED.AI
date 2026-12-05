@@ -116,11 +116,12 @@ export default function ProfilePage() {
     profile.university.trim(),
     profile.skills.length > 0,
     profile.interests.length > 0,
+    profile.preferredLocations.length > 0,
     profile.experience.trim(),
     profile.projects.trim(),
     profile.resume.text.trim(),
   ].filter(Boolean).length;
-  const completeness = Math.round((completedSections / 8) * 100);
+  const completeness = Math.round((completedSections / 9) * 100);
 
   return (
     <>
@@ -186,6 +187,12 @@ export default function ProfilePage() {
             )}
             {profile.resume.fileName && <button className="quiet-button remove-resume" type="button" onClick={removeResume}><Trash2 size={13} /> Remove resume and extracted text</button>}
 
+            <div className="profile-section-heading"><span>06</span><strong>Matching preferences</strong></div>
+            <div className="form-grid">
+              <TagField label="Preferred startup locations" value={profile.preferredLocations} placeholder="e.g. Bengaluru" onChange={(locations) => update("preferredLocations", locations)} />
+            </div>
+            <p className="field-hint">Used only to calculate location-fit points in your startup matches.</p>
+
             {error && <p className="profile-error" role="alert">{error}</p>}
             <div className="form-actions">
               {saved && <span className="saved-note"><Check size={14} /> Changes saved</span>}
@@ -205,6 +212,7 @@ export default function ProfilePage() {
             <div className="panel-body">
               <div className="snapshot-person"><span className="profile-big-avatar">{profile.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "AM"}</span><div><strong>{profile.name || "Your name"}</strong><small>{[profile.role, profile.company].filter(Boolean).join(" at ") || "Add your role and company"}</small></div></div>
               <SnapshotRow label="Education" value={[profile.education, profile.university].filter(Boolean).join(" · ")} />
+              <SnapshotRow label="Preferred locations" value={profile.preferredLocations.join(", ")} />
               <SnapshotRow label="Experience" value={profile.experience} />
               <SnapshotRow label="Projects" value={profile.projects} />
               <SnapshotRow label="Resume" value={profile.resume.fileName ? `${profile.resume.fileName} · ${profile.resume.text.length.toLocaleString()} chars extracted` : ""} />

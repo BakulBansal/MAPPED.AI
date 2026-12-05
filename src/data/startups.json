@@ -20,7 +20,6 @@
     "logo": "P",
     "color": "#6956d8",
     "tags": ["Audio", "Consumer", "Entertainment"],
-    "score": 96,
     "signal": "Expanding creator partnerships"
   },
   {
@@ -44,7 +43,6 @@
     "logo": "S",
     "color": "#253d36",
     "tags": ["AI", "SaaS", "Deep Tech"],
-    "score": 94,
     "signal": "Hiring across product and engineering"
   },
   {
@@ -68,7 +66,6 @@
     "logo": "Z",
     "color": "#ef6d4d",
     "tags": ["Consumer", "Commerce", "Growth"],
-    "score": 91,
     "signal": "New market launch announced"
   },
   {
@@ -92,7 +89,6 @@
     "logo": "J",
     "color": "#4559d5",
     "tags": ["Payments", "B2B", "Fintech"],
-    "score": 89,
     "signal": "Recently raised a new funding round"
   },
   {
@@ -116,7 +112,6 @@
     "logo": "K",
     "color": "#ffae3d",
     "tags": ["Audio", "Consumer", "Languages"],
-    "score": 87,
     "signal": "Growing its regional language catalog"
   },
   {
@@ -140,7 +135,6 @@
     "logo": "P",
     "color": "#4c91a6",
     "tags": ["D2C", "Consumer", "Wellness"],
-    "score": 84,
     "signal": "Expanding its retail footprint"
   },
   {
@@ -164,7 +158,6 @@
     "logo": "C",
     "color": "#469475",
     "tags": ["SaaS", "Finance", "B2B"],
-    "score": 82,
     "signal": "Adding new products for businesses"
   },
   {
@@ -188,7 +181,6 @@
     "logo": "N",
     "color": "#d27b9d",
     "tags": ["D2C", "Wellness", "Consumer"],
-    "score": 79,
     "signal": "Launching a new product collection"
   },
   {
@@ -212,7 +204,6 @@
     "logo": "R",
     "color": "#2d6be8",
     "tags": ["Payments", "SaaS", "B2B"],
-    "score": 91,
     "signal": "Expanding its payments and business banking platform"
   },
   {
@@ -236,7 +227,6 @@
     "logo": "Z",
     "color": "#387c66",
     "tags": ["Investing", "Consumer", "Fintech"],
-    "score": 89,
     "signal": "Building investor education and financial products"
   },
   {
@@ -260,7 +250,6 @@
     "logo": "Z",
     "color": "#e34c58",
     "tags": ["Consumer", "Marketplace", "Food"],
-    "score": 88,
     "signal": "Expanding its consumer and dining ecosystem"
   },
   {
@@ -284,7 +273,6 @@
     "logo": "M",
     "color": "#bb4b9b",
     "tags": ["Commerce", "Marketplace", "Consumer"],
-    "score": 86,
     "signal": "Growing its marketplace and seller ecosystem"
   },
   {
@@ -308,7 +296,6 @@
     "logo": "C",
     "color": "#3e454f",
     "tags": ["Consumer", "Credit", "Fintech"],
-    "score": 85,
     "signal": "Developing new consumer financial experiences"
   },
   {
@@ -332,7 +319,6 @@
     "logo": "P",
     "color": "#5f42c8",
     "tags": ["Payments", "Consumer", "Fintech"],
-    "score": 84,
     "signal": "Building out digital financial services"
   },
   {
@@ -356,7 +342,6 @@
     "logo": "G",
     "color": "#00a876",
     "tags": ["Investing", "Consumer", "Fintech"],
-    "score": 83,
     "signal": "Expanding its investment product suite"
   },
   {
@@ -380,7 +365,6 @@
     "logo": "A",
     "color": "#258b9c",
     "tags": ["EV", "Mobility", "Climate"],
-    "score": 82,
     "signal": "Expanding electric mobility products and charging"
   },
   {
@@ -404,7 +388,6 @@
     "logo": "L",
     "color": "#3769ab",
     "tags": ["Retail", "Consumer", "D2C"],
-    "score": 81,
     "signal": "Investing in omnichannel customer experiences"
   },
   {
@@ -428,7 +411,6 @@
     "logo": "U",
     "color": "#396fb4",
     "tags": ["Marketplace", "Services", "Consumer"],
-    "score": 80,
     "signal": "Expanding its service marketplace"
   },
   {
@@ -452,7 +434,6 @@
     "logo": "B",
     "color": "#3e65d8",
     "tags": ["SaaS", "Developer tools", "B2B"],
-    "score": 79,
     "signal": "Expanding developer testing products"
   },
   {
@@ -476,7 +457,6 @@
     "logo": "b",
     "color": "#111827",
     "tags": ["Consumer", "Electronics", "D2C"],
-    "score": 78,
     "signal": "Growing its consumer electronics range"
   }
 ]

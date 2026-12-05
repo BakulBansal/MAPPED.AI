@@ -1,12 +1,16 @@
-export type OutreachStatus = "Draft" | "Sent" | "Replied" | "Follow-up";
+export type OutreachStatus = "Draft" | "Ready to Send" | "Test Sent" | "Replied" | "No Response";
 
 export type OutreachItem = {
   id: string;
   startupId: string;
   startupName: string;
+  founderName: string;
   subject: string;
   email: string;
+  draft: string;
   status: OutreachStatus;
+  createdAt: string;
+  followUpDate: string;
   updatedAt: string;
 };
 
@@ -39,12 +43,54 @@ export function getServerOutreachSnapshot() {
   return "[]";
 }
 
+function isOutreachRecord(item: unknown): item is Record<string, unknown> & { startupId: string; startupName: string } {
+  return Boolean(
+    item
+    && typeof item === "object"
+    && !Array.isArray(item)
+    && typeof (item as Record<string, unknown>).startupId === "string"
+    && typeof (item as Record<string, unknown>).startupName === "string",
+  );
+}
+
+function normalizeOutreachStatus(status: unknown): OutreachStatus {
+  if (status === "Draft" || status === "Ready to Send" || status === "Test Sent" || status === "Replied" || status === "No Response") {
+    return status;
+  }
+  if (status === "Sent") return "Ready to Send";
+  if (status === "Follow-up") return "No Response";
+  return "Draft";
+}
+
+function isDateOnly(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 export function parseOutreach(snapshot: string): OutreachItem[] {
   try {
     const parsed: unknown = JSON.parse(snapshot);
     return Array.isArray(parsed)
-      ? parsed.filter((item): item is OutreachItem => Boolean(item && typeof item === "object" && "startupId" in item && "startupName" in item && "status" in item))
-        .map((item) => ({ ...item, email: "" }))
+      ? parsed.filter(isOutreachRecord).map((item) => {
+        const createdAt = typeof item.createdAt === "string"
+          ? item.createdAt
+          : typeof item.updatedAt === "string" ? item.updatedAt : "";
+        return {
+          id: typeof item.id === "string" ? item.id : item.startupId,
+          startupId: item.startupId,
+          startupName: item.startupName,
+          founderName: typeof item.founderName === "string" ? item.founderName : "",
+          subject: typeof item.subject === "string" ? item.subject : "",
+          email: "",
+          draft: typeof item.draft === "string" ? item.draft : "",
+          status: normalizeOutreachStatus(item.status),
+          createdAt,
+          followUpDate: isDateOnly(item.followUpDate) ? item.followUpDate : "",
+          updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : createdAt,
+        };
+      })
       : [];
   } catch {
     return [];
@@ -71,6 +117,7 @@ export type UserProfile = {
   university: string;
   skills: string[];
   interests: string[];
+  preferredLocations: string[];
   experience: string;
   projects: string;
   resume: {
@@ -91,6 +138,7 @@ export const defaultProfile: UserProfile = {
   university: "",
   skills: [],
   interests: [],
+  preferredLocations: [],
   experience: "",
   projects: "",
   resume: {
@@ -129,6 +177,7 @@ export function parseProfile(snapshot: string): UserProfile {
       university: typeof stored.university === "string" ? stored.university : "",
       skills: Array.isArray(stored.skills) ? stored.skills.filter((item): item is string => typeof item === "string") : [],
       interests: Array.isArray(stored.interests) ? stored.interests.filter((item): item is string => typeof item === "string") : [],
+      preferredLocations: Array.isArray(stored.preferredLocations) ? stored.preferredLocations.filter((item): item is string => typeof item === "string") : [],
       resume: {
         fileName: typeof storedResume.fileName === "string" ? storedResume.fileName : "",
         text: typeof storedResume.text === "string" ? storedResume.text : "",
