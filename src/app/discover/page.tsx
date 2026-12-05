@@ -24,8 +24,8 @@ export default function DiscoverPage() {
   const filtered = useMemo(() => startups
     .map((startup) => ({ startup, match: matchStartup(profile, startup) }))
     .filter(({ startup }) => {
-      const searchText = `${startup.name} ${startup.industry} ${startup.location} ${startup.founderName} ${startup.founderRole} ${startup.description} ${startup.relevantSkills.join(" ")} ${startup.whyWork}`.toLowerCase();
-      return searchText.includes(query.toLowerCase()) &&
+      const searchText = `${startup.name} ${startup.website} ${startup.industry} ${startup.location} ${startup.founderName} ${startup.founderRole} ${startup.description} ${startup.relevantSkills.join(" ")} ${startup.whyWork}`.toLowerCase();
+      return searchText.includes(query.trim().toLowerCase()) &&
         (industry === "All industries" || startup.industry === industry) &&
         (location === "All locations" || startup.location.startsWith(location)) &&
         (stage === "All stages" || startup.stage === stage);
@@ -37,10 +37,10 @@ export default function DiscoverPage() {
     <>
       <div className="page-heading">
         <div><p className="eyebrow">India&apos;s startup ecosystem</p><h1>Discover startups</h1><p className="page-subtitle">Ranked by your profile using a deterministic, explainable 100-point match.</p></div>
-        <span className="tag"><Sparkles size={12} style={{ marginRight: 5, color: "#6a5be7" }} /> Updated this week</span>
+        <span className="tag"><Sparkles size={12} style={{ marginRight: 5, color: "#6a5be7" }} /> {startups.length} startup records</span>
       </div>
       <div className="filter-row">
-        <label className="input-wrap"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search startups, founders, skills..." /></label>
+        <label className="input-wrap"><Search size={15} /><input aria-label="Search startups, founders, websites, and skills" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search startups, founders, skills..." /></label>
         <select className="select-control" aria-label="Filter by industry" value={industry} onChange={(event) => setIndustry(event.target.value)}>
           {industries.map((option) => <option key={option}>{option}</option>)}
         </select>

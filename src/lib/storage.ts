@@ -18,6 +18,8 @@ const OUTREACH_KEY = "outreachiq-outreach";
 const PROFILE_KEY = "outreachiq-profile";
 const OUTREACH_EVENT = "outreachiq-outreach-change";
 const PROFILE_EVENT = "outreachiq-profile-change";
+export const OUTREACH_STORAGE_UNAVAILABLE = "__OUTREACHIQ_OUTREACH_STORAGE_UNAVAILABLE__";
+export const PROFILE_STORAGE_UNAVAILABLE = "__OUTREACHIQ_PROFILE_STORAGE_UNAVAILABLE__";
 
 function subscribeToKey(key: string, eventName: string, callback: () => void) {
   const onStorage = (event: StorageEvent) => {
@@ -36,7 +38,11 @@ export function subscribeOutreach(callback: () => void) {
 }
 
 export function getOutreachSnapshot() {
-  return window.localStorage.getItem(OUTREACH_KEY) ?? "[]";
+  try {
+    return window.localStorage.getItem(OUTREACH_KEY) ?? "[]";
+  } catch {
+    return OUTREACH_STORAGE_UNAVAILABLE;
+  }
 }
 
 export function getServerOutreachSnapshot() {
@@ -128,12 +134,12 @@ export type UserProfile = {
 };
 
 export const defaultProfile: UserProfile = {
-  name: "Aarav Mehta",
-  role: "Founder",
-  company: "Northstar Labs",
-  email: "aarav@northstarlabs.in",
-  linkedin: "linkedin.com/in/aaravmehta",
-  goal: "Looking to connect with early-stage founders and explore product partnerships.",
+  name: "",
+  role: "",
+  company: "",
+  email: "",
+  linkedin: "",
+  goal: "",
   education: "",
   university: "",
   skills: [],
@@ -153,7 +159,11 @@ export function subscribeProfile(callback: () => void) {
 }
 
 export function getProfileSnapshot() {
-  return window.localStorage.getItem(PROFILE_KEY) ?? JSON.stringify(defaultProfile);
+  try {
+    return window.localStorage.getItem(PROFILE_KEY) ?? JSON.stringify(defaultProfile);
+  } catch {
+    return PROFILE_STORAGE_UNAVAILABLE;
+  }
 }
 
 export function getServerProfileSnapshot() {

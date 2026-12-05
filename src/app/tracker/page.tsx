@@ -31,7 +31,7 @@ export default function TrackerPage() {
 
   const filtered = useMemo(() => items
     .filter((item) => (
-      `${item.startupName} ${getFounderName(item)} ${item.subject} ${item.draft} ${item.status}`.toLowerCase().includes(query.toLowerCase()) &&
+      `${item.startupName} ${getFounderName(item)} ${item.subject} ${item.draft} ${item.status}`.toLowerCase().includes(query.trim().toLowerCase()) &&
       (statusFilter === "All statuses" || item.status === statusFilter)
     ))
     .sort((a, b) => timestamp(b.updatedAt) - timestamp(a.updatedAt)),
@@ -72,7 +72,7 @@ export default function TrackerPage() {
       </div>
       <div className="tracker-note"><CalendarClock size={15} /> “Test Sent” is a manual status only; OutreachIQ never sends email.</div>
       <div className="tracker-toolbar">
-        <label className="input-wrap" style={{ flex: "1 1 220px" }}><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search startups, founders, or subjects..." /></label>
+        <label className="input-wrap" style={{ flex: "1 1 220px" }}><Search size={16} /><input aria-label="Search startups, founders, or subjects" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search startups, founders, or subjects..." /></label>
         <select className="select-control" aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
           <option>All statuses</option>{statuses.map((status) => <option key={status}>{status}</option>)}
         </select>

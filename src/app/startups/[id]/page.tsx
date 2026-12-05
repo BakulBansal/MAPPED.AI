@@ -39,7 +39,7 @@ export default async function StartupProfilePage({ params }: { params: Promise<{
         <section className="panel">
           <div className="panel-header"><div className="panel-heading"><Building2 size={15} color="#7566d8" /><h2>About {startup.name}</h2></div></div>
           <div className="panel-body">
-            <p className="page-subtitle" style={{ lineHeight: 1.8 }}>{startup.description} {startup.name} is based in {startup.location.split(",")[0]} and is building for a new generation of Indian consumers and businesses.</p>
+            <p className="page-subtitle" style={{ lineHeight: 1.8 }}>{startup.description}</p>
             <div className="info-row"><span><MapPin size={13} style={{ verticalAlign: "-2px" }} /> Headquarters</span><strong>{startup.location}</strong></div>
             <div className="info-row"><span><CalendarDays size={13} style={{ verticalAlign: "-2px" }} /> Founded</span><strong>{startup.founded}</strong></div>
             <div className="info-row"><span><ExternalLink size={13} style={{ verticalAlign: "-2px" }} /> Website</span><a className="text-link" href={`https://${startup.website}`} target="_blank" rel="noreferrer">{startup.website} <ArrowUpRight size={12} /></a></div>
