@@ -52,7 +52,7 @@ export default function DashboardPage() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">YOUR OUTREACH OVERVIEW</p>
-          <h1>Welcome back, {firstName} <span aria-hidden="true">✦</span></h1>
+          <h1>{profile.name.trim() ? `Welcome back, ${firstName}` : "Welcome to OutreachIQ"} <span aria-hidden="true">✦</span></h1>
           <p className="page-subtitle">Your outreach pipeline and saved startup matches.</p>
         </div>
         <Link href="/discover" className="primary-button"><Sparkles size={15} /> Discover startups</Link>

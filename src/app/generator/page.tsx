@@ -112,7 +112,7 @@ function GeneratorContent() {
         subject: subject.trim(),
         email: "",
         draft: draft.trim(),
-        status: "Draft" as const,
+        status: existing?.status ?? "Draft",
         createdAt: existing?.createdAt || now,
         followUpDate: existing?.followUpDate ?? "",
         updatedAt: now,

@@ -42,7 +42,7 @@ export default function TrackStartupButton({ startup }: { startup: Pick<StartupR
 
   return (
     <span className="track-startup-control">
-      <button className="secondary-button" type="button" onClick={addToTracker}>
+      <button className="secondary-button" type="button" onClick={addToTracker} disabled={tracked}>
         {tracked ? <Check size={14} /> : <Plus size={14} />}
         {tracked ? "In tracker" : "Add to tracker"}
       </button>

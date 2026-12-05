@@ -51,8 +51,13 @@ export default function ProfilePage() {
 
   function saveProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (profile.name.trim().length < 2) {
+      setSaved(false);
+      setError("Enter a name with at least two non-space characters.");
+      return;
+    }
     try {
-      writeProfile(profile);
+      writeProfile({ ...profile, name: profile.name.trim() });
       setSaved(true);
       setError("");
     } catch {
@@ -69,7 +74,9 @@ export default function ProfilePage() {
     setError("");
     setUploadMessage("");
     const extension = file.name.toLowerCase().split(".").pop();
-    if (extension !== "pdf" && extension !== "txt") {
+    const supportedType = extension === "pdf" || extension === "txt"
+      || file.type === "application/pdf" || file.type === "text/plain";
+    if (!supportedType) {
       setError("Unsupported file type. Upload a PDF or TXT resume.");
       input.value = "";
       return;
@@ -131,7 +138,7 @@ export default function ProfilePage() {
       <div className="profile-layout">
         <section className="panel profile-card">
           <div className="profile-intro">
-            <span className="profile-big-avatar">{profile.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "AM"}</span>
+            <span className="profile-big-avatar">{getInitials(profile.name)}</span>
             <div><h2>Your professional profile</h2><p>Your information stays in this browser and helps personalize outreach.</p></div>
           </div>
           <form onSubmit={saveProfile}>
@@ -210,7 +217,7 @@ export default function ProfilePage() {
           <section className="panel profile-snapshot">
             <div className="panel-header"><div className="panel-heading"><UserRound size={15} color="#7566d8" /><h2>Profile snapshot</h2></div></div>
             <div className="panel-body">
-              <div className="snapshot-person"><span className="profile-big-avatar">{profile.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "AM"}</span><div><strong>{profile.name || "Your name"}</strong><small>{[profile.role, profile.company].filter(Boolean).join(" at ") || "Add your role and company"}</small></div></div>
+              <div className="snapshot-person"><span className="profile-big-avatar">{getInitials(profile.name)}</span><div><strong>{profile.name || "Your name"}</strong><small>{[profile.role, profile.company].filter(Boolean).join(" at ") || "Add your role and company"}</small></div></div>
               <SnapshotRow label="Education" value={[profile.education, profile.university].filter(Boolean).join(" · ")} />
               <SnapshotRow label="Preferred locations" value={profile.preferredLocations.join(", ")} />
               <SnapshotRow label="Experience" value={profile.experience} />
@@ -241,6 +248,7 @@ function Field({ label, full, children }: { label: string; full?: boolean; child
 
 function TagField({ label, value, placeholder, onChange }: { label: string; value: string[]; placeholder: string; onChange: (value: string[]) => void }) {
   const [draft, setDraft] = useState("");
+  const inputId = `tag-field-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
   function addTag() {
     const next = draft.trim().replace(/,$/, "");
@@ -251,12 +259,12 @@ function TagField({ label, value, placeholder, onChange }: { label: string; valu
 
   return (
     <div className="form-field">
-      <label>{label}</label>
+      <label htmlFor={inputId}>{label}</label>
       <div className="tag-editor">
         {value.length > 0 && <div className="tag-editor-list">{value.map((item) => (
           <span className="editable-tag" key={item}>{item}<button type="button" aria-label={`Remove ${item}`} onClick={() => onChange(value.filter((current) => current !== item))}>×</button></span>
         ))}</div>}
-        <div className="tag-editor-input"><input maxLength={80} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === ",") { event.preventDefault(); addTag(); } }} placeholder={placeholder} /><button type="button" onClick={addTag} disabled={!draft.trim()} aria-label={`Add ${label.toLowerCase()}`}><Plus size={14} /></button></div>
+        <div className="tag-editor-input"><input id={inputId} maxLength={80} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === ",") { event.preventDefault(); addTag(); } }} placeholder={placeholder} /><button type="button" onClick={addTag} disabled={!draft.trim()} aria-label={`Add ${label.toLowerCase()}`}><Plus size={14} /></button></div>
       </div>
       <small className="field-hint">Press Enter or use the + button to add.</small>
     </div>
@@ -269,4 +277,8 @@ function SnapshotRow({ label, value }: { label: string; value: string }) {
 
 function ActivityLine({ icon, title, detail }: { icon: React.ReactNode; title: string; detail: string }) {
   return <div className="activity-item"><span className="activity-marker">{icon}</span><div className="activity-copy"><strong>{title}</strong><p>{detail}</p></div></div>;
+}
+
+function getInitials(name: string) {
+  return name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "OI";
 }
