@@ -11,7 +11,7 @@ import {
   TrendingUp,
   UsersRound,
 } from "lucide-react";
-import startups from "@/data/startups.json";
+import { startups } from "@/lib/startups";
 
 export default function DashboardPage() {
   return (

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Copy, Mail, RefreshCw, Sparkles } from "lucide-react";
-import startups from "@/data/startups.json";
 import { defaultProfile, readProfile, readOutreach, writeOutreach, type UserProfile } from "@/lib/storage";
+import { startups } from "@/lib/startups";
 
 export default function GeneratorPage() {
   return <Suspense fallback={<div className="empty-state">Loading email writer…</div>}><GeneratorContent /></Suspense>;

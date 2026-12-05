@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, ExternalLink, MapPin, ShieldAlert, Sparkles, UsersRound } from "lucide-react";
-import startups from "@/data/startups.json";
+import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, ExternalLink, MapPin, ShieldAlert, Sparkles } from "lucide-react";
 import TrackStartupButton from "@/components/TrackStartupButton";
+import { startups } from "@/lib/startups";
 
 export function generateStaticParams() {
   return startups.map(({ id }) => ({ id }));
@@ -43,7 +43,7 @@ export default async function StartupProfilePage({ params }: { params: Promise<{
             <div className="info-row"><span><ExternalLink size={13} style={{ verticalAlign: "-2px" }} /> Website</span><a className="text-link" href={`https://${startup.website}`} target="_blank" rel="noreferrer">{startup.website} <ArrowUpRight size={12} /></a></div>
             <div className="info-row"><span>Founder</span><strong>{startup.founderName}</strong></div>
             <div className="info-row"><span>Founder role</span><strong>{startup.founderRole}</strong></div>
-            <div className="info-row"><span>Public profile</span>{startup.founderProfileUrl && startup.founderProfileStatus === "Verified" ? <a className="text-link" href={startup.founderProfileUrl} target="_blank" rel="noreferrer">View founder profile <ArrowUpRight size={12} /></a> : <strong className="unverified-label"><ShieldAlert size={11} /> Not verified</strong>}</div>
+            <div className="info-row"><span>Public profile</span>{startup.founderProfileUrl ? <a className="text-link" href={startup.founderProfileUrl} target="_blank" rel="noreferrer">{startup.founderProfileStatus === "Verified" ? "View founder profile" : "Unverified profile URL"} <ArrowUpRight size={12} /></a> : <strong className="unverified-label"><ShieldAlert size={11} /> Not verified</strong>}</div>
             <div className="info-row"><span>Founder contact</span><strong className="unverified-label"><ShieldAlert size={11} /> Unverified — no email provided</strong></div>
           </div>
         </section>

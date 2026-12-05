@@ -156,6 +156,7 @@ h1 { margin-bottom: 7px; font: 700 25px var(--font-display); letter-spacing: -.8
 .founder-profile-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #737a8c; font-size: 9px; margin: 9px 0 11px; }
 .founder-profile-line > a { display: inline-flex; align-items: center; gap: 4px; color: #6558cb; font-weight: 600; }
 .unverified-label { display: inline-flex; align-items: center; gap: 4px; color: #a27231 !important; font-size: 9px; font-weight: 500; }
+.founder-contact-warning { margin: -5px 0 11px; }
 .work-reason { display: flex; align-items: flex-start; gap: 7px; color: #7466ce; border-radius: 7px; background: #f8f6ff; padding: 9px; margin: 0 0 12px; font-size: 9px; line-height: 1.5; }
 .work-reason > svg { flex: 0 0 auto; margin-top: 1px; }
 .work-reason strong { display: block; color: #514a81; font-size: 9px; margin-bottom: 2px; }

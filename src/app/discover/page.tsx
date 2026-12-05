@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, ExternalLink, MapPin, Search, ShieldAlert, Sparkles, UsersRound } from "lucide-react";
-import startups from "@/data/startups.json";
 import TrackStartupButton from "@/components/TrackStartupButton";
+import { startups } from "@/lib/startups";
 
 const industries = ["All industries", ...Array.from(new Set(startups.map((startup) => startup.industry))).sort()];
 const locations = ["All locations", ...Array.from(new Set(startups.map((startup) => startup.location.split(",")[0]))).sort()];
@@ -57,8 +57,8 @@ export default function DiscoverPage() {
             <div className="startup-card-meta"><span><UsersRound size={12} /> {startup.founderName}</span><span>{startup.stage}</span></div>
             <div className="founder-profile-line">
               <span>{startup.founderRole}</span>
-              {startup.founderProfileUrl && startup.founderProfileStatus === "Verified"
-                ? <a href={startup.founderProfileUrl} target="_blank" rel="noreferrer">Public founder profile <ExternalLink size={10} /></a>
+              {startup.founderProfileUrl
+                ? <a href={startup.founderProfileUrl} target="_blank" rel="noreferrer">{startup.founderProfileStatus === "Verified" ? "Public founder profile" : "Profile URL (unverified)"} <ExternalLink size={10} /></a>
                 : <span className="unverified-label"><ShieldAlert size={10} /> Founder profile unverified</span>}
             </div>
             <div className="unverified-label founder-contact-warning"><ShieldAlert size={10} /> Founder contact unverified · no email listed</div>
