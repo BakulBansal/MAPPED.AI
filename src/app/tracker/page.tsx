@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowUpRight, Mail, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowUpRight, Mail, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { getOutreachSnapshot, getServerOutreachSnapshot, parseOutreach, subscribeOutreach, writeOutreach, type OutreachStatus } from "@/lib/storage";
 
 const statuses: OutreachStatus[] = ["Draft", "Sent", "Replied", "Follow-up"];
@@ -50,11 +50,11 @@ export default function TrackerPage() {
       <div className="tracker-table-wrap">
         {filtered.length ? (
           <table className="tracker-table">
-            <thead><tr><th>Startup</th><th>Contact</th><th>Last updated</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Startup</th><th>Founder contact</th><th>Last updated</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{filtered.map((item) => (
               <tr key={item.id}>
                 <td><Link href={`/startups/${item.startupId}`} className="startup-info"><span className="startup-logo" style={{ width: 29, height: 29, flexBasis: 29, background: "#f2efff", color: "#6a5be7" }}>{item.startupName[0]}</span><span><strong>{item.startupName}</strong><small>{item.subject}</small></span></Link></td>
-                <td>{item.email}</td>
+                <td>{item.email || <span className="unverified-label"><ShieldAlert size={11} /> Not verified · use official site</span>}</td>
                 <td>{new Date(item.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
                 <td><span className={`status-pill ${item.status.toLowerCase().replace(" ", "-")}`}><select className="status-select" aria-label={`Status for ${item.startupName}`} value={item.status} onChange={(event) => updateStatus(item.id, event.target.value as OutreachStatus)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></span></td>
                 <td><div className="row-actions"><Link href={`/generator?startup=${item.startupId}`} className="table-icon-button" aria-label={`Write email to ${item.startupName}`}><Mail size={14} /></Link><Link href={`/startups/${item.startupId}`} className="table-icon-button" aria-label={`View ${item.startupName}`}><ArrowUpRight size={14} /></Link><button className="table-icon-button" aria-label={`Remove ${item.startupName}`} onClick={() => removeItem(item.id)}><Trash2 size={14} /></button></div></td>

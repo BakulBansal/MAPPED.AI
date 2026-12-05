@@ -16,7 +16,8 @@ Open [http://localhost:3000](http://localhost:3000). Create a production build w
 - Dashboard with startup recommendations and outreach activity
 - Searchable startup directory with category and city filters
 - Startup profiles with company details and contact information
-- Profile editor used to personalize email drafts
+- Editable professional profile with education, skills, interests, experience, projects, and resume extraction
+- Local PDF and TXT resume parsing (PDF.js); extracted text and profile data stay in browser storage
 - Local template-based email generator; no paid services or API keys
 - Outreach tracker with editable statuses and persistent browser storage
 

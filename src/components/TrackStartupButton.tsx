@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Check, Plus } from "lucide-react";
 import { getOutreachSnapshot, getServerOutreachSnapshot, parseOutreach, subscribeOutreach, writeOutreach } from "@/lib/storage";
 
-export default function TrackStartupButton({ startup }: { startup: { id: string; name: string; email: string } }) {
+export default function TrackStartupButton({ startup }: { startup: { id: string; name: string } }) {
   const [added, setAdded] = useState(false);
   const snapshot = useSyncExternalStore(subscribeOutreach, getOutreachSnapshot, getServerOutreachSnapshot);
   const tracked = added || parseOutreach(snapshot).some((item) => item.startupId === startup.id);
@@ -18,7 +18,7 @@ export default function TrackStartupButton({ startup }: { startup: { id: string;
           startupId: startup.id,
           startupName: startup.name,
           subject: `Introduction to ${startup.name}`,
-          email: startup.email,
+          email: "",
           status: "Draft",
           updatedAt: new Date().toISOString(),
         },
