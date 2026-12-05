@@ -11,7 +11,7 @@ import {
   TrendingUp,
   UsersRound,
 } from "lucide-react";
-import startups from "@/data/startups.json";
+import { startups } from "@/lib/startups";
 
 export default function DashboardPage() {
   return (
@@ -41,7 +41,7 @@ export default function DashboardPage() {
               <Link className="startup-row" href={`/startups/${startup.id}`} key={startup.id}>
                 <div className="startup-info">
                   <span className="startup-logo" style={{ backgroundColor: `${startup.color}12`, color: startup.color }}>{startup.logo}</span>
-                  <span><strong>{startup.name}</strong><small>{startup.category} · {startup.location.split(",")[0]}</small></span>
+                  <span><strong>{startup.name}</strong><small>{startup.industry} · {startup.location.split(",")[0]}</small></span>
                 </div>
                 <span className="score-pill"><Sparkles size={10} /> {startup.score}%</span>
                 <span className="row-col"><strong>{startup.funding}</strong>raised</span>

@@ -14,10 +14,12 @@ Open [http://localhost:3000](http://localhost:3000). Create a production build w
 ## Features
 
 - Dashboard with startup recommendations and outreach activity
-- Searchable startup directory with category and city filters
+- Searchable directory of 20 Indian startups with industry, location, and stage filters
 - Startup profiles with company details and contact information
-- Profile editor used to personalize email drafts
+- Editable professional profile with education, skills, interests, experience, projects, and resume extraction
+- Local PDF and TXT resume parsing (PDF.js); extracted text and profile data stay in browser storage
 - Local template-based email generator; no paid services or API keys
 - Outreach tracker with editable statuses and persistent browser storage
 
 Startup records are stored in `src/data/startups.json`. Profile and outreach changes are persisted in the browser's localStorage on the current device.
+The startup seed includes founder names, roles, profile-link verification status, relevant skills, and work-interest summaries. Founder email addresses are omitted; unverified profile/contact information is labeled in the directory.

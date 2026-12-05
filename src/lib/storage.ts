@@ -42,7 +42,10 @@ export function getServerOutreachSnapshot() {
 export function parseOutreach(snapshot: string): OutreachItem[] {
   try {
     const parsed: unknown = JSON.parse(snapshot);
-    return Array.isArray(parsed) ? parsed as OutreachItem[] : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is OutreachItem => Boolean(item && typeof item === "object" && "startupId" in item && "startupName" in item && "status" in item))
+        .map((item) => ({ ...item, email: "" }))
+      : [];
   } catch {
     return [];
   }
@@ -64,6 +67,17 @@ export type UserProfile = {
   email: string;
   linkedin: string;
   goal: string;
+  education: string;
+  university: string;
+  skills: string[];
+  interests: string[];
+  experience: string;
+  projects: string;
+  resume: {
+    fileName: string;
+    text: string;
+    extractedAt: string;
+  };
 };
 
 export const defaultProfile: UserProfile = {
@@ -73,6 +87,17 @@ export const defaultProfile: UserProfile = {
   email: "aarav@northstarlabs.in",
   linkedin: "linkedin.com/in/aaravmehta",
   goal: "Looking to connect with early-stage founders and explore product partnerships.",
+  education: "",
+  university: "",
+  skills: [],
+  interests: [],
+  experience: "",
+  projects: "",
+  resume: {
+    fileName: "",
+    text: "",
+    extractedAt: "",
+  },
 };
 
 export function subscribeProfile(callback: () => void) {
@@ -90,7 +115,28 @@ export function getServerProfileSnapshot() {
 export function parseProfile(snapshot: string): UserProfile {
   try {
     const parsed: unknown = JSON.parse(snapshot);
-    return parsed && typeof parsed === "object" ? { ...defaultProfile, ...parsed } : defaultProfile;
+    if (!parsed || typeof parsed !== "object") return defaultProfile;
+    const stored = parsed as Partial<UserProfile>;
+    const storedResume: Partial<UserProfile["resume"]> = stored.resume && typeof stored.resume === "object" ? stored.resume : {};
+    return {
+      name: typeof stored.name === "string" ? stored.name : defaultProfile.name,
+      role: typeof stored.role === "string" ? stored.role : defaultProfile.role,
+      company: typeof stored.company === "string" ? stored.company : defaultProfile.company,
+      email: typeof stored.email === "string" ? stored.email : defaultProfile.email,
+      linkedin: typeof stored.linkedin === "string" ? stored.linkedin : defaultProfile.linkedin,
+      goal: typeof stored.goal === "string" ? stored.goal : defaultProfile.goal,
+      education: typeof stored.education === "string" ? stored.education : "",
+      university: typeof stored.university === "string" ? stored.university : "",
+      skills: Array.isArray(stored.skills) ? stored.skills.filter((item): item is string => typeof item === "string") : [],
+      interests: Array.isArray(stored.interests) ? stored.interests.filter((item): item is string => typeof item === "string") : [],
+      resume: {
+        fileName: typeof storedResume.fileName === "string" ? storedResume.fileName : "",
+        text: typeof storedResume.text === "string" ? storedResume.text : "",
+        extractedAt: typeof storedResume.extractedAt === "string" ? storedResume.extractedAt : "",
+      },
+      experience: typeof stored.experience === "string" ? stored.experience : "",
+      projects: typeof stored.projects === "string" ? stored.projects : "",
+    };
   } catch {
     return defaultProfile;
   }

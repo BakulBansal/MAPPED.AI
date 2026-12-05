@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Copy, Mail, RefreshCw, Sparkles } from "lucide-react";
-import startups from "@/data/startups.json";
 import { defaultProfile, readProfile, readOutreach, writeOutreach, type UserProfile } from "@/lib/storage";
+import { startups } from "@/lib/startups";
 
 export default function GeneratorPage() {
   return <Suspense fallback={<div className="empty-state">Loading email writer…</div>}><GeneratorContent /></Suspense>;
@@ -33,8 +33,8 @@ function GeneratorContent() {
     const closing = tone === "Confident & professional" ? "Best," : "Warmly,";
     const context = `I’m ${profile.name}, ${profile.role.toLowerCase()} at ${profile.company}. ${goal.trim()}`;
     const body = tone === "Direct & concise"
-      ? `I’m reaching out because ${startup.name}’s work in ${startup.category.toLowerCase()} caught my attention. ${context}\n\nWould you be open to a 15-minute conversation next week?`
-      : `I’ve been following ${startup.name} and was especially interested in how you’re ${startup.signal.toLowerCase()}. The work you’re doing in ${startup.category.toLowerCase()} really resonates with me.\n\n${context}\n\nWould you be open to a brief 15-minute conversation sometime next week? I’d love to learn more about what you’re building and see if there’s a way we can be helpful to one another.`;
+      ? `I’m reaching out because ${startup.name}’s work in ${startup.industry.toLowerCase()} caught my attention. ${context}\n\nWould you be open to a 15-minute conversation next week?`
+      : `I’ve been following ${startup.name} and was especially interested in how you’re ${startup.signal.toLowerCase()}. The work you’re doing in ${startup.industry.toLowerCase()} really resonates with me.\n\n${context}\n\nWould you be open to a brief 15-minute conversation sometime next week? I’d love to learn more about what you’re building and see if there’s a way we can be helpful to one another.`;
     setDraft(`${greeting}\n\n${body}\n\n${closing}\n${profile.name}`);
     setMessage("");
     setCopied(false);
@@ -60,7 +60,7 @@ function GeneratorContent() {
       startupId: startup.id,
       startupName: startup.name,
       subject: `Introduction to ${startup.name}`,
-      email: startup.email,
+      email: "",
       status: "Draft" as const,
       updatedAt: new Date().toISOString(),
     };
@@ -80,7 +80,7 @@ function GeneratorContent() {
             <Field label="Who would you like to reach out to?">
               <select value={startupId} onChange={(event) => { setStartupId(event.target.value); setDraft(""); setMessage(""); }}>
                 <option value="">Choose a startup</option>
-                {startups.map((item) => <option value={item.id} key={item.id}>{item.name} · {item.category}</option>)}
+                {startups.map((item) => <option value={item.id} key={item.id}>{item.name} · {item.industry}</option>)}
               </select>
             </Field>
             <Field label="What are you hoping to achieve?">
