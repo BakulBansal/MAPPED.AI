@@ -103,15 +103,19 @@ function GeneratorContent() {
     try {
       const items = parseOutreach(getOutreachSnapshot());
       const existing = items.find((item) => item.startupId === startup.id);
+      const now = new Date().toISOString();
       const next = {
         id: existing?.id ?? crypto.randomUUID(),
         startupId: startup.id,
         startupName: startup.name,
+        founderName: startup.founderName,
         subject: subject.trim(),
         email: "",
         draft: draft.trim(),
         status: "Draft" as const,
-        updatedAt: new Date().toISOString(),
+        createdAt: existing?.createdAt || now,
+        followUpDate: existing?.followUpDate ?? "",
+        updatedAt: now,
       };
       writeOutreach(existing
         ? items.map((item) => item.startupId === startup.id ? next : item)

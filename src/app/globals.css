@@ -306,9 +306,7 @@ h1 { margin-bottom: 7px; font: 700 25px var(--font-display); letter-spacing: -.8
 .tracker-table tr:last-child td { border-bottom: 0; }
 .status-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 12px; padding: 4px 8px; font-size: 9px; font-weight: 600; }
 .status-pill.draft { color: #6d7487; background: #f0f1f5; }
-.status-pill.sent { color: #3a76bd; background: #edf5ff; }
 .status-pill.replied { color: #18845e; background: #eaf8f1; }
-.status-pill.follow-up { color: #b67a29; background: #fff5e7; }
 .status-select { background: transparent; color: inherit; border: 0; outline: 0; font-size: 9px; cursor: pointer; }
 .row-actions { display: flex; gap: 4px; }
 .table-icon-button { display: grid; place-items: center; color: #9298a7; background: transparent; border: 0; height: 26px; width: 26px; border-radius: 5px; }
@@ -368,4 +366,55 @@ h1 { margin-bottom: 7px; font: 700 25px var(--font-display); letter-spacing: -.8
   .app-footer { padding: 12px 13px; gap: 7px; align-items: flex-start; }
   .app-footer > span:last-child { max-width: 60%; text-align: right; line-height: 1.5; }
   .signal-strip { align-items: flex-start; flex-direction: column; }
+}
+
+.stat-grid-five { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.tracker-note { display: flex; align-items: center; gap: 8px; color: #5f6680; background: #f2f0ff; border: 1px solid #e8e4ff; border-radius: 8px; padding: 11px 13px; font-size: 13px; }
+.tracker-error, .tracker-action-error { color: #a63d36; font-size: 13px; }
+.tracker-error { background: #fff3f1; border: 1px solid #f4d8d5; border-radius: 7px; padding: 10px 12px; }
+.tracker-action-error { display: block; margin-top: 6px; }
+.track-startup-control { flex: 1; min-width: 0; }
+.track-startup-control > .secondary-button { width: 100%; }
+.tracker-table { min-width: 1100px; }
+.tracker-table th { white-space: nowrap; }
+.subject-cell { display: block; min-width: 175px; color: #343a4b; font-weight: 600; }
+.subject-cell small { display: block; margin-top: 4px; color: #7566d8; font-size: 11px; font-weight: 500; }
+.follow-up-date { min-width: 145px; min-height: 36px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; color: #51596d; background: #fff; font-size: 12px; }
+.status-pill.ready-to-send { color: #3a76bd; background: #edf5ff; }
+.status-pill.test-sent { color: #6658c8; background: #f1efff; }
+.status-pill.no-response { color: #8a6330; background: #fff5e7; }
+
+body { font-size: 15px; }
+.page-subtitle, .detail-description { font-size: 14px; }
+.nav-link, .topbar-title, .sidebar-tip p, .sidebar-tip a, .primary-button, .secondary-button, .quiet-button,
+.stat-label, .panel-heading p, .text-link, .dashboard-match-empty, .activity-copy strong, .activity-copy p,
+.signal-left strong, .signal-left p, .startup-info strong, .row-col, .startup-card .description,
+.startup-card-meta, .detail-description, .info-row, .form-field > label, .form-field > span,
+.saved-note, .tip-card p, .generator-match-summary p, .generator-empty p, .tracker-toolbar,
+.tracker-table td, .tracker-empty p { font-size: 13px; }
+.workspace-copy strong, .workspace-copy small, .nav-caption, .nav-count, .topbar-context, .search-shortcut,
+.app-footer, .eyebrow, .stat-change, .stat-foot, .startup-info small, .score-pill, .activity-time,
+.tag, .input-wrap input, .select-control, .match-label, .startup-card .category, .founder-profile-line,
+.unverified-label, .signal-note, .work-reason, .match-breakdown, .detail-title .category, .detail-stat span,
+.contact-card small, .profile-section-heading, .profile-intro p, .editable-tag, .field-hint,
+.resume-upload-copy strong, .resume-upload-copy small, .resume-upload-button, .resume-privacy,
+.profile-status, .profile-error, .resume-text-field textarea, .resume-text-field small, .remove-resume,
+.snapshot-person strong, .snapshot-person small, .snapshot-row, .snapshot-list > strong,
+.snapshot-list .tag-row > small, .progress-caption, .generator-match-summary strong,
+.generator-match-summary span, .output-header strong, .output-actions .quiet-button, .word-count,
+.output-content, .output-footer, .generator-empty strong, .tracker-table th, .status-pill,
+.status-select, .tracker-empty strong { font-size: 12px; }
+.form-field input, .form-field textarea, .form-field select { font-size: 14px; }
+.match-breakdown-heading > strong, .match-breakdown-row strong { font-size: 12px; }
+.work-reason strong, .contact-card strong, .subject-cell small { font-size: 12px; }
+.brand-tag, .search-shortcut kbd, .user-avatar, .topbar-avatar { font-size: 12px; }
+.sidebar-tip strong, .tip-card h3 { font-size: 13px; }
+.profile-section-heading > span, .status-pill .status-select, .card-actions .primary-button, .card-actions .secondary-button { font-size: 12px; }
+
+@media(max-width:1100px) {
+  .stat-grid-five { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+
+@media(max-width:800px) {
+  .stat-grid-five { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
