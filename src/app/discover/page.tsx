@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, ExternalLink, MapPin, Search, ShieldAlert, Sparkles, UsersRound } from "lucide-react";
 import TrackStartupButton from "@/components/TrackStartupButton";
+import MatchBreakdown from "@/components/MatchBreakdown";
+import { matchStartup } from "@/lib/matching";
 import { startups } from "@/lib/startups";
+import { getProfileSnapshot, getServerProfileSnapshot, parseProfile, subscribeProfile } from "@/lib/storage";
 
 const industries = ["All industries", ...Array.from(new Set(startups.map((startup) => startup.industry))).sort()];
 const locations = ["All locations", ...Array.from(new Set(startups.map((startup) => startup.location.split(",")[0]))).sort()];
@@ -15,19 +18,25 @@ export default function DiscoverPage() {
   const [industry, setIndustry] = useState("All industries");
   const [location, setLocation] = useState("All locations");
   const [stage, setStage] = useState("All stages");
+  const profileSnapshot = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
+  const profile = useMemo(() => parseProfile(profileSnapshot), [profileSnapshot]);
 
-  const filtered = useMemo(() => startups.filter((startup) => {
-    const searchText = `${startup.name} ${startup.industry} ${startup.location} ${startup.founderName} ${startup.founderRole} ${startup.description} ${startup.relevantSkills.join(" ")} ${startup.whyWork}`.toLowerCase();
-    return searchText.includes(query.toLowerCase()) &&
-      (industry === "All industries" || startup.industry === industry) &&
-      (location === "All locations" || startup.location.startsWith(location)) &&
-      (stage === "All stages" || startup.stage === stage);
-  }), [industry, location, query, stage]);
+  const filtered = useMemo(() => startups
+    .map((startup) => ({ startup, match: matchStartup(profile, startup) }))
+    .filter(({ startup }) => {
+      const searchText = `${startup.name} ${startup.industry} ${startup.location} ${startup.founderName} ${startup.founderRole} ${startup.description} ${startup.relevantSkills.join(" ")} ${startup.whyWork}`.toLowerCase();
+      return searchText.includes(query.toLowerCase()) &&
+        (industry === "All industries" || startup.industry === industry) &&
+        (location === "All locations" || startup.location.startsWith(location)) &&
+        (stage === "All stages" || startup.stage === stage);
+    })
+    .sort((a, b) => b.match.score - a.match.score || a.startup.id.localeCompare(b.startup.id)),
+  [industry, location, profile, query, stage]);
 
   return (
     <>
       <div className="page-heading">
-        <div><p className="eyebrow">India&apos;s startup ecosystem</p><h1>Discover startups</h1><p className="page-subtitle">Find your next great connection. Curated companies and fresh signals, all in one place.</p></div>
+        <div><p className="eyebrow">India&apos;s startup ecosystem</p><h1>Discover startups</h1><p className="page-subtitle">Ranked by your profile using a deterministic, explainable 100-point match.</p></div>
         <span className="tag"><Sparkles size={12} style={{ marginRight: 5, color: "#6a5be7" }} /> Updated this week</span>
       </div>
       <div className="filter-row">
@@ -44,15 +53,16 @@ export default function DiscoverPage() {
         <span className="page-subtitle">{filtered.length} startups</span>
       </div>
       <div className="discover-grid">
-        {filtered.map((startup) => (
+        {filtered.map(({ startup, match }) => (
           <article className="surface-card startup-card" key={startup.id}>
             <div className="startup-card-top">
               <span className="startup-logo" style={{ backgroundColor: `${startup.color}12`, color: startup.color }}>{startup.logo}</span>
-              <span className="match-label"><Sparkles size={10} /> {startup.score}% match</span>
+              <span className="match-label"><Sparkles size={10} /> {match.score}% match</span>
             </div>
             <Link href={`/startups/${startup.id}`}><h3>{startup.name}</h3></Link>
             <div className="category">{startup.industry} <span>·</span> <MapPin size={10} style={{ verticalAlign: "-1px" }} /> {startup.location}</div>
             <p className="description">{startup.description}</p>
+            <MatchBreakdown result={match} />
             <div className="tag-row">{startup.relevantSkills.map((skill) => <span className="tag" key={skill}>{skill}</span>)}</div>
             <div className="startup-card-meta"><span><UsersRound size={12} /> {startup.founderName}</span><span>{startup.stage}</span></div>
             <div className="founder-profile-line">

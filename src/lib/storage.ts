@@ -6,6 +6,7 @@ export type OutreachItem = {
   startupName: string;
   subject: string;
   email: string;
+  draft?: string;
   status: OutreachStatus;
   updatedAt: string;
 };
@@ -44,7 +45,7 @@ export function parseOutreach(snapshot: string): OutreachItem[] {
     const parsed: unknown = JSON.parse(snapshot);
     return Array.isArray(parsed)
       ? parsed.filter((item): item is OutreachItem => Boolean(item && typeof item === "object" && "startupId" in item && "startupName" in item && "status" in item))
-        .map((item) => ({ ...item, email: "" }))
+        .map((item) => ({ ...item, email: "", draft: typeof item.draft === "string" ? item.draft : "" }))
       : [];
   } catch {
     return [];
@@ -71,6 +72,7 @@ export type UserProfile = {
   university: string;
   skills: string[];
   interests: string[];
+  preferredLocations: string[];
   experience: string;
   projects: string;
   resume: {
@@ -91,6 +93,7 @@ export const defaultProfile: UserProfile = {
   university: "",
   skills: [],
   interests: [],
+  preferredLocations: [],
   experience: "",
   projects: "",
   resume: {
@@ -129,6 +132,7 @@ export function parseProfile(snapshot: string): UserProfile {
       university: typeof stored.university === "string" ? stored.university : "",
       skills: Array.isArray(stored.skills) ? stored.skills.filter((item): item is string => typeof item === "string") : [],
       interests: Array.isArray(stored.interests) ? stored.interests.filter((item): item is string => typeof item === "string") : [],
+      preferredLocations: Array.isArray(stored.preferredLocations) ? stored.preferredLocations.filter((item): item is string => typeof item === "string") : [],
       resume: {
         fileName: typeof storedResume.fileName === "string" ? storedResume.fileName : "",
         text: typeof storedResume.text === "string" ? storedResume.text : "",

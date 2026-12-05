@@ -14,7 +14,7 @@ export default function TrackerPage() {
   const [statusFilter, setStatusFilter] = useState("All statuses");
 
   const filtered = useMemo(() => items.filter((item) => (
-    `${item.startupName} ${item.subject} ${item.email}`.toLowerCase().includes(query.toLowerCase()) &&
+    `${item.startupName} ${item.subject} ${item.draft} ${item.email}`.toLowerCase().includes(query.toLowerCase()) &&
     (statusFilter === "All statuses" || item.status === statusFilter)
   )), [items, query, statusFilter]);
 
@@ -53,7 +53,7 @@ export default function TrackerPage() {
             <thead><tr><th>Startup</th><th>Founder contact</th><th>Last updated</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{filtered.map((item) => (
               <tr key={item.id}>
-                <td><Link href={`/startups/${item.startupId}`} className="startup-info"><span className="startup-logo" style={{ width: 29, height: 29, flexBasis: 29, background: "#f2efff", color: "#6a5be7" }}>{item.startupName[0]}</span><span><strong>{item.startupName}</strong><small>{item.subject}</small></span></Link></td>
+                <td><Link href={`/startups/${item.startupId}`} className="startup-info"><span className="startup-logo" style={{ width: 29, height: 29, flexBasis: 29, background: "#f2efff", color: "#6a5be7" }}>{item.startupName[0]}</span><span><strong>{item.startupName}</strong><small>{item.draft ? "Draft saved · " : ""}{item.subject}</small></span></Link></td>
                 <td>{item.email || <span className="unverified-label"><ShieldAlert size={11} /> Not verified · use official site</span>}</td>
                 <td>{new Date(item.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
                 <td><span className={`status-pill ${item.status.toLowerCase().replace(" ", "-")}`}><select className="status-select" aria-label={`Status for ${item.startupName}`} value={item.status} onChange={(event) => updateStatus(item.id, event.target.value as OutreachStatus)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></span></td>

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,8 +15,17 @@ import {
   UsersRound,
 } from "lucide-react";
 import { startups } from "@/lib/startups";
+import { matchStartup } from "@/lib/matching";
+import { getProfileSnapshot, getServerProfileSnapshot, parseProfile, subscribeProfile } from "@/lib/storage";
 
 export default function DashboardPage() {
+  const profileSnapshot = useSyncExternalStore(subscribeProfile, getProfileSnapshot, getServerProfileSnapshot);
+  const profile = useMemo(() => parseProfile(profileSnapshot), [profileSnapshot]);
+  const recommendations = useMemo(() => startups
+    .map((startup) => ({ startup, match: matchStartup(profile, startup) }))
+    .sort((a, b) => b.match.score - a.match.score || a.startup.id.localeCompare(b.startup.id)),
+  [profile]);
+
   return (
     <>
       <div className="page-heading">
@@ -33,21 +45,21 @@ export default function DashboardPage() {
       <div className="dashboard-grid">
         <section className="panel">
           <div className="panel-header">
-            <div className="panel-heading"><div className="stat-icon violet"><Target size={15} /></div><div><h2>Recommended for you</h2><p>Startups matching your interests</p></div></div>
+            <div className="panel-heading"><div className="stat-icon violet"><Target size={15} /></div><div><h2>Recommended for you</h2><p>Ranked from your saved profile and match reasons</p></div></div>
             <Link href="/discover" className="text-link">View all <ArrowRight size={13} /></Link>
           </div>
           <div className="startup-list">
-            {startups.slice(0, 4).map((startup) => (
+            {(recommendations[0]?.match.score ?? 0) > 0 ? recommendations.slice(0, 4).map(({ startup, match }) => (
               <Link className="startup-row" href={`/startups/${startup.id}`} key={startup.id}>
                 <div className="startup-info">
                   <span className="startup-logo" style={{ backgroundColor: `${startup.color}12`, color: startup.color }}>{startup.logo}</span>
                   <span><strong>{startup.name}</strong><small>{startup.industry} · {startup.location.split(",")[0]}</small></span>
                 </div>
-                <span className="score-pill"><Sparkles size={10} /> {startup.score}%</span>
+                <span className="score-pill"><Sparkles size={10} /> {match.score}%</span>
                 <span className="row-col"><strong>{startup.funding}</strong>raised</span>
                 <span className="row-more"><ArrowUpRight size={15} /></span>
               </Link>
-            ))}
+            )) : <div className="dashboard-match-empty"><p>Add skills, interests, projects, experience, or preferred locations to see ranked startup matches.</p><Link href="/profile" className="text-link">Complete your profile <ArrowRight size={13} /></Link></div>}
           </div>
         </section>
         <section className="panel">

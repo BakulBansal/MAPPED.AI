@@ -24,7 +24,6 @@ export type StartupRecord = {
   logo: string;
   color: string;
   tags: string[];
-  score: number;
   signal: string;
 };
 
