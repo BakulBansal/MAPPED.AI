@@ -147,10 +147,10 @@ The original local-first app still runs without the backend. Enrichment requires
 python -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt
-cp backend/.env.example .env
+cp backend/.env.example backend/.env
 ```
 
-Set `DATABASE_URL` to your PostgreSQL instance and replace `APP_API_TOKEN` with a random value of at least 32 characters. Keep `.env` private. `MOCK_MODE=true` is enabled in the example, uses no provider credits, and marks mock-only email values as unverified. For live lookups, set `MOCK_MODE=false`, configure `HUNTER_API_KEY`, and optionally configure `CLAY_API_KEY` and `CLAY_ROUTINE_ID`.
+Set `DATABASE_URL` to your local PostgreSQL instance and replace `APP_API_TOKEN` with a random value of at least 32 characters. Keep `backend/.env` private. `MOCK_MODE=true` is enabled in the example for no-credit testing; for real Hunter lookups, set `MOCK_MODE=false` and configure `HUNTER_API_KEY`. Clay is optional; configure `CLAY_API_KEY` and `CLAY_ROUTINE_ID` only when you have a Clay routine. The backend loads `backend/.env` (or a root `.env`) automatically.
 
 The Clay routine must accept the supplied company fields and return founder data in `founder_name`/`founder_title`, `founders` (a list of `{name, title}` objects), and/or professional email data in `email` or `emails`. Emails returned by Clay are still sent through Hunter verification before being labelled valid. Clay routines run asynchronously and are polled; Clay webhook notifications are verified when configured and polling remains the fallback.
 
