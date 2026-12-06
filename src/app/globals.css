@@ -425,3 +425,59 @@ body { font-size: 15px; }
 @media(max-width:560px) {
   .storage-warning { margin-left: 13px; margin-right: 13px; }
 }
+
+.enrichment-connect { max-width: 470px; margin: 55px auto; padding: 28px; }
+.enrichment-icon { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 17px; color: var(--purple); background: var(--purple-soft); border-radius: 12px; }
+.enrichment-connect-form { display: grid; gap: 12px; margin-top: 21px; }
+.enrichment-connect-form .primary-button { justify-self: start; }
+.enrichment-heading { align-items: center; }
+.enrichment-provider-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 14px; margin: 0 0 15px; color: #687084; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.provider-indicator { width: 8px; height: 8px; border-radius: 50%; background: #21a276; }
+.provider-indicator.mock { background: #d99748; }
+.enrichment-form-card { padding: 17px; }
+.enrichment-section-heading, .enrichment-section-heading > div { display: flex; align-items: center; }
+.enrichment-section-heading { justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.enrichment-section-heading > div { gap: 10px; }
+.enrichment-section-heading > div > svg { color: var(--purple); flex: 0 0 auto; }
+.enrichment-section-heading h2, .enrichment-results-heading h2 { margin: 0; font: 700 14px var(--font-display); }
+.enrichment-section-heading p { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.enrichment-upload { position: relative; overflow: hidden; }
+.enrichment-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.enrichment-input-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; align-items: end; }
+.enrichment-add-button { min-height: 39px; }
+.enrichment-batch-row { display: flex; align-items: center; gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
+.enrichment-batch-row > span { margin-right: auto; color: #626a7d; font-size: 12px; }
+.enrichment-batch-row > span strong { color: var(--purple-dark); }
+.enrichment-job { display: grid; gap: 8px; margin-top: 14px; padding: 14px; }
+.enrichment-job > div { display: flex; justify-content: space-between; text-transform: capitalize; }
+.enrichment-job > div span, .enrichment-job small { color: var(--muted); font-size: 12px; }
+.enrichment-job progress { width: 100%; accent-color: var(--purple); }
+.enrichment-results { margin-top: 27px; }
+.enrichment-results-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.enrichment-results-heading .eyebrow { margin-bottom: 5px; }
+.enrichment-results-heading h2 span { color: #8c92a2; font: 500 12px var(--font-body); margin-left: 5px; }
+.enrichment-toolbar { margin: 13px 0; }
+.enrichment-toolbar .input-wrap { flex: 1; }
+.enrichment-table { min-width: 850px; }
+.enrichment-table td strong, .enrichment-table td small { display: block; }
+.enrichment-table td strong { color: #404658; font-size: 12px; font-weight: 600; }
+.enrichment-table td small { margin-top: 4px; color: #9298a8; font-size: 11px; }
+.enrichment-confidence { color: #20855f; font-weight: 700; }
+.enrichment-verification { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 12px; color: #7a8090; background: #f0f1f5; font-size: 11px; text-transform: capitalize; white-space: nowrap; }
+.enrichment-verification.valid { color: #18845e; background: #eaf8f1; }
+.enrichment-verification.accept_all, .enrichment-verification.unknown, .enrichment-verification.mocked, .enrichment-verification.unverified { color: #8a6330; background: #fff5e7; }
+.enrichment-verification.invalid, .enrichment-verification.disposable { color: #ad453e; background: #fff3f1; }
+.enrichment-muted, .enrichment-empty { color: #969bab; }
+.enrichment-empty { padding: 35px 20px !important; text-align: center; }
+.enrichment-disclaimer { margin: 10px 0 0; color: #9298a7; font-size: 11px; line-height: 1.5; }
+@media(max-width:800px) {
+  .enrichment-input-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:560px) {
+  .enrichment-input-grid { grid-template-columns: 1fr; }
+  .enrichment-section-heading { align-items: flex-start; }
+  .enrichment-section-heading p { line-height: 1.5; }
+  .enrichment-provider-strip { gap: 10px; }
+  .enrichment-batch-row { flex-wrap: wrap; }
+  .enrichment-batch-row > span { flex-basis: 100%; }
+}

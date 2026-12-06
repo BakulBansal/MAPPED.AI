@@ -31,6 +31,7 @@ const navigation = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
   { label: "My profile", href: "/profile", icon: UserRound },
   { label: "Discover startups", href: "/discover", icon: Compass },
+  { label: "Lead enrichment", href: "/enrichment", icon: Search },
   { label: "Email generator", href: "/generator", icon: Sparkles },
   { label: "Outreach tracker", href: "/tracker", icon: Target },
 ];
