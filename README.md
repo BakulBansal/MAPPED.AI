@@ -4,13 +4,13 @@
 
 OutreachIQ helps students and job seekers turn startup research into thoughtful founder outreach. Build a profile, find Indian startups that fit your interests and experience, understand why they match, and prepare a personalized email draft—all in one local-first workspace.
 
-> **Implementation note:** “AI-Powered” describes the product direction. The current matching and email generation are deterministic, rule-based features; the app does not connect to an AI model or require an API key.
+> **Implementation note:** “AI-Powered” describes the product direction. Matching and email generation are deterministic, rule-based features. The optional company and founder enrichment workspace uses official Hunter and Clay APIs from a separate FastAPI backend.
 
 ## Overview
 
 Finding relevant early-stage companies and writing a specific, credible introduction takes research and effort. OutreachIQ brings a small curated-style startup directory, profile-based matching, editable email drafts, and an outreach tracker into one responsive dashboard.
 
-The app is aimed at students and job seekers exploring Indian startups. It runs without a server-side application database: startup seed data ships with the project, while each browser stores its own profile and outreach records in `localStorage`.
+The app is aimed at students and job seekers exploring Indian startups. Its original startup directory and outreach tracker remain local-first; the separate enrichment workspace stores provider-discovered companies, founders, leads, and verification results in PostgreSQL.
 
 ## Key Features
 
@@ -23,6 +23,9 @@ The app is aimed at students and job seekers exploring Indian startups. It runs 
 - **Personalized cold email generation:** Generate a short, deterministic email draft using the saved profile, startup information, and matching evidence. The subject and body are counted together against a 120-word limit. No email is sent.
 - **Email editing and draft management:** Edit the generated subject and body, regenerate from the available rule-based variants, copy the draft, and save it to the tracker.
 - **Outreach tracking:** Track one record per startup, update its status and follow-up date, search and filter the list, and review dashboard counts and recent activity. “Test Sent” and other statuses are user-managed labels, not email actions.
+- **Company and founder enrichment:** Search by company name, domain, website, industry, country, or founder name; industry/country filters can discover companies without a name. Jobs process up to 100 discovered companies; use Hunter for company discovery, professional domain search, email finding, and verification; optionally enrich through a Clay routine.
+- **Lead management:** Review saved professional leads, filter by verification state, view source attribution and confidence, upload a CSV batch, and export filtered results as CSV.
+- **Explicit mock mode:** Exercise the enrichment UI without provider credits. Mock email addresses use the reserved `.invalid` domain and are always labelled `mocked`, never verified.
 
 ## Product Workflow
 
@@ -33,6 +36,7 @@ The app is aimed at students and job seekers exploring Indian startups. It runs 
 5. **Generate a personalized email.** Choose a startup and generate a draft when the profile contains a name and a relevant work overlap.
 6. **Review and edit emails.** Update the subject and body, check the combined 120-word counter, copy the text, and save it as a draft.
 7. **Track outreach.** Add a startup to the tracker, then manually update its status and follow-up date. Saved records update the dashboard statistics.
+8. **Enrich professional contacts (optional).** Open Lead enrichment, add companies or import a CSV, run the async job, inspect provider confidence and email verification, and export the filtered leads.
 
 ## Tech Stack
 
@@ -42,6 +46,7 @@ The app is aimed at students and job seekers exploring Indian startups. It runs 
 - **Icons:** Lucide React
 - **Resume parsing:** `pdfjs-dist` for client-side PDF text extraction; browser `File` APIs for TXT files
 - **Data and persistence:** Bundled JSON startup seed data and browser `localStorage`
+- **Enrichment backend:** FastAPI, async SQLAlchemy, PostgreSQL, Hunter.io API v2, and Clay Public API routines
 - **Linting:** ESLint 9 with `eslint-config-next`
 - **Package manager:** npm, using the checked-in `package-lock.json`
 
@@ -49,12 +54,17 @@ The visual design is primarily implemented in `src/app/globals.css`; Tailwind is
 
 ## Architecture
 
-OutreachIQ has a Next.js frontend and statically bundled startup data, but **no application backend, API routes, remote database, authentication service, or email provider integration**. Interactive pages read and write profile and outreach data in the user’s browser. Matching and email generation are local TypeScript functions.
+The existing profile, startup directory, matching, email generator, and outreach tracker are local browser features. The enrichment workspace is a separate FastAPI service with a PostgreSQL-backed job queue and provider cache. Its API requires a server-configured workspace bearer token; provider keys are never sent to the browser. The current token is a single-workspace shared credential, not multi-tenant user accounts.
 
 ```mermaid
 flowchart TD
     Browser["Browser UI<br/>Next.js App Router + React"]
     Pages["Dashboard · Profile · Discover<br/>Startup Profile · Generator · Tracker"]
+    Enrichment["Lead enrichment dashboard<br/>CSV import, search, filters, export"]
+    API["FastAPI API<br/>workspace bearer token"]
+    Jobs["PostgreSQL job worker<br/>companies · founders · leads · verification"]
+    Hunter["Hunter API v2<br/>discover · domain search · finder · verifier"]
+    Clay["Clay Public API<br/>routines · optional signed webhook"]
     Seed["src/data/startups.json<br/>20 bundled startup records"]
     Match["Local matching engine<br/>Weighted, deterministic scores"]
     Email["Local email generator<br/>Rule-based templates"]
@@ -62,6 +72,11 @@ flowchart TD
     Storage[("Browser localStorage<br/>Profile and outreach records")]
 
     Browser --> Pages
+    Browser --> Enrichment
+    Enrichment --> API
+    API --> Jobs
+    Jobs --> Hunter
+    Jobs --> Clay
     Pages --> Seed
     Pages --> Match
     Pages --> Email
@@ -71,7 +86,9 @@ flowchart TD
     Match --> Email
 ```
 
-Profile and outreach updates use browser storage events and app-specific events to refresh views in the same tab and across tabs. The app displays an error when browser storage is unavailable. The UI also loads its DM Sans and Manrope font stylesheet from Google Fonts; this is a font asset request, not an application API or an AI service.
+Profile and outreach updates use browser storage events and app-specific events to refresh views in the same tab and across tabs. The app displays an error when browser storage is unavailable. The enrichment UI keeps the shared API access token in session storage; Hunter and Clay credentials remain server-side.
+
+The backend runs one Postgres-locked job at a time per worker and paces provider requests per process. For multi-replica deployments, replace the in-process pacing with a shared rate limiter and use database migrations/managed deployment operations appropriate to the environment.
 
 ## Matching Algorithm
 
@@ -97,7 +114,7 @@ The generator is implemented in `src/lib/email.ts`; it does not call an AI model
 - Profile interests and location preferences can contribute to match explanations, but an email requires a relevant skill, project, or experience overlap; an interest or location match alone is not enough.
 - The generated subject and body together must be 120 words or fewer to copy or save. The user can edit the draft and is responsible for reviewing its accuracy.
 
-The email is saved locally as a draft. OutreachIQ has no send button, SMTP setup, Gmail integration, or automatic contact lookup.
+The email is saved locally as a draft. OutreachIQ has no send button, SMTP setup, or Gmail integration. The separate enrichment workspace can perform provider lookups, but does not send email.
 
 ## Startup Database
 
@@ -112,6 +129,7 @@ These are **sample seed records**, not a live or routinely refreshed database. T
 - Node.js **20.9 or later** (as required by the installed Next.js version)
 - npm
 - A modern browser with JavaScript and `localStorage` enabled
+- Python 3.11+ and PostgreSQL for the optional enrichment backend
 
 ### Clone and install
 
@@ -121,9 +139,34 @@ cd MAPPED.AI
 npm ci
 ```
 
-### Environment variables
+### Start the enrichment backend (optional)
 
-No environment variables, API keys, paid services, or third-party accounts are required. There is no `.env` setup for the current application.
+The original local-first app still runs without the backend. Enrichment requires Python 3.11+, a running PostgreSQL database, and a backend environment file:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+cp backend/.env.example .env
+```
+
+Set `DATABASE_URL` to your PostgreSQL instance and replace `APP_API_TOKEN` with a random value of at least 32 characters. Keep `.env` private. `MOCK_MODE=true` is enabled in the example, uses no provider credits, and marks mock-only email values as unverified. For live lookups, set `MOCK_MODE=false`, configure `HUNTER_API_KEY`, and optionally configure `CLAY_API_KEY` and `CLAY_ROUTINE_ID`.
+
+The Clay routine must accept the supplied company fields and return founder data in `founder_name`/`founder_title`, `founders` (a list of `{name, title}` objects), and/or professional email data in `email` or `emails`. Emails returned by Clay are still sent through Hunter verification before being labelled valid. Clay routines run asynchronously and are polled; Clay webhook notifications are verified when configured and polling remains the fallback.
+
+The implementation follows [Hunter API v2](https://hunter.io/api-documentation/v2) and its [OpenAPI schema](https://hunter.io/openapi.json), plus Clay’s [Public API quickstart](https://developers.clay.com/quickstart.md), [Routines API](https://developers.clay.com/routines/api.md), [authentication](https://developers.clay.com/public-api/authentication.md), and [webhook verification](https://developers.clay.com/public-api/webhooks.md).
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+The API listens on `http://localhost:8000`. Configure `FRONTEND_ORIGIN` to the exact Next.js origin. Open **Lead enrichment** in the app and enter the `APP_API_TOKEN`; the token is session-scoped, while provider keys remain on the server.
+
+To use the Clay completion webhook, register the public endpoint using Clay’s supported CLI (`clay webhooks create https://<api-host>/api/webhooks/clay`) and set the returned ID and one-time signing secret in `CLAY_WEBHOOK_ID` and `CLAY_WEBHOOK_SIGNING_SECRET`. A local-only host cannot receive Clay callbacks; polling still works.
+
+### Frontend API URL
+
+The dashboard defaults to `http://localhost:8000`. Set `NEXT_PUBLIC_ENRICHMENT_API_URL` at build time when the FastAPI service is hosted elsewhere. This is only the API base URL, never a provider key.
 
 ### Run the development server
 
@@ -146,10 +189,27 @@ npm run start
 npm run lint
 ```
 
+### Run backend unit tests
+
+```bash
+python -m unittest discover -s backend/tests
+```
+
 ## Project Structure
 
 ```text
 MAPPED.AI/
+├── backend/
+│   ├── main.py                       # FastAPI, auth, job API, signed Clay callback
+│   ├── models.py                     # PostgreSQL enrichment and verification models
+│   ├── hunter_service.py             # Hunter v2 requests, retry, pacing, cache
+│   ├── clay_service.py               # Clay routine batch execution and polling
+│   ├── company_discovery.py          # Domain normalization and Hunter discovery
+│   ├── email_enrichment.py           # Company, founder, lead, and email persistence
+│   ├── email_verification.py         # Hunter verification results
+│   ├── provider_utils.py             # Retry, request pacing, provider response cache
+│   ├── schemas.py                    # Validated API input models
+│   └── requirements.txt              # FastAPI/Postgres service dependencies
 ├── src/
 │   ├── app/
 │   │   ├── discover/page.tsx         # Startup directory, search, filters, rankings
@@ -197,17 +257,22 @@ Screenshot assets have not been added to the repository yet. Add them at the pat
 
 - The “AI-Powered” label is aspirational: matching and email copy generation are deterministic local logic, not an AI model.
 - The startup directory is a small static sample and can become stale; its contents are not sourced or verified by an automated process.
-- Founder email addresses are not provided or discovered. Some public profile URLs are absent or unverified.
+- The bundled startup seed data does not contain discovered or verified founder emails; use the separate enrichment workspace for provider lookups. Some seed profile URLs are absent or unverified.
+- The new enrichment module does not scrape websites or dashboards. Founder discovery depends on Hunter’s public business data and an optional configured Clay routine; if neither yields founder details, it does not invent them.
+- Live email status comes from Hunter’s verifier. Inferred addresses are never treated as verified merely because a provider returned them. `accept_all`, `unknown`, and mock statuses are not labelled valid.
+- The API token is a shared single-workspace credential. It provides API access control but does not isolate multiple customers; use an identity provider, per-user authorization, and tenant-scoped data before operating as a multi-tenant SaaS.
+- The in-process worker and pacing are suitable for a single backend instance. Multi-instance production requires a shared provider rate limiter, deployment-grade migrations, and operational monitoring.
 - Resume extraction reads text in PDF and TXT files only. It does not OCR scanned documents, infer structured profile fields, or retain the uploaded file.
 - Profile and outreach information lives in the current browser’s `localStorage`. It is not synchronized to an account or across devices and can be removed by clearing browser data.
 - Email drafts can be copied and tracked, but the app does not send email or confirm whether an email was sent or received.
 - Tracker statuses and dates are manually maintained. Follow-up reminders, automated outreach, and reply detection are not implemented.
-- No automated test suite or test script is currently configured in `package.json`; lint and production-build commands are available.
+- The frontend has no test script configured in `package.json`; the backend includes focused tests runnable with `python -m unittest discover -s backend/tests`.
 - The Google Fonts stylesheet requires a network connection to load those fonts; system sans-serif fallbacks are configured.
 
 ## Future Improvements
 
-- Founder email discovery and verification using consent-aware, reliable data sources
+- Multi-tenant authentication, roles, and workspace-scoped records for enrichment
+- Additional public company/founder sources with source-level provenance and consent controls
 - Gmail integration with explicit user approval before sending
 - Follow-up scheduling and automation
 - Advanced AI-assisted matching and email suggestions, with transparent data handling
@@ -218,7 +283,7 @@ Screenshot assets have not been added to the repository yet. Add them at the pat
 
 Profile information, extracted resume text, and outreach records are stored in browser `localStorage` on the current device. Resume parsing runs locally; the original file is not uploaded or saved. Do not enter information into a shared browser profile if it should remain private.
 
-Users review and edit drafts themselves. OutreachIQ does not contact founders, send real emails, or automatically discover or verify email addresses. Verify startup and founder details independently before using them.
+OutreachIQ does not send emails or scrape authenticated provider dashboards. The optional enrichment service calls official Hunter and Clay APIs for publicly available professional data; it stores provider/source attribution and does not infer a verified state from an email pattern. Review source data and provider terms before using enriched leads. Profile and outreach data remain in browser `localStorage`; enrichment records are stored in the configured PostgreSQL database.
 
 ## Author
 
